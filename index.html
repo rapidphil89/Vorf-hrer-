@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Dienst-Tool" />
+  <title>Dienst-Tool · Vorführer</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --muted: #6e6e73;
+      --primary: #007aff;
+      --red: #ff3b30;
+      --red-bg: rgba(255, 59, 48, 0.13);
+      --yellow: #c77700;
+      --yellow-bg: rgba(255, 204, 0, 0.24);
+      --green: #248a3d;
+      --green-bg: rgba(52, 199, 89, 0.15);
+      --orange: #ff9500;
+      --border: #e5e5ea;
+      --safe-top: env(safe-area-inset-top, 44px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    body.dark-mode {
+      --bg: #0b0d11;
+      --card: #151921;
+      --text: #f5f7fa;
+      --muted: #9aa2b1;
+      --primary: #0a84ff;
+      --red: #ff453a;
+      --red-bg: rgba(255, 69, 58, 0.22);
+      --yellow: #ffd60a;
+      --yellow-bg: rgba(255, 214, 10, 0.20);
+      --green: #30d158;
+      --green-bg: rgba(48, 209, 88, 0.20);
+      --orange: #ff9f0a;
+      --border: #262c38;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: calc(90px + var(--safe-bottom)); transition: background 0.2s, color 0.2s; }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bg);
+      padding: calc(var(--safe-top) + 12px) 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 24px; font-weight: 700; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-top { background: var(--primary); color: #fff; border: none; border-radius: 20px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-icon { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    main { padding: 14px 16px; max-width: 680px; margin: 0 auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .summary-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pill-stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .pill-stat .num { font-size: 18px; font-weight: 800; }
+    .pill-stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); font-size: 16px; margin-bottom: 10px; color: var(--text);
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+    .sort-bar { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+    .sort-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 18px; padding: 6px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin: 14px 0 8px 2px; }
+
+    .person-card {
+      background: var(--card); border: 1px solid var(--border); border-left-width: 6px;
+      border-radius: 12px; padding: 13px 14px; margin-bottom: 9px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .person-card.prio-red { border-left-color: var(--red); background: color-mix(in srgb, var(--card) 90%, var(--red) 10%); }
+    .person-card.prio-yellow { border-left-color: var(--yellow); }
+    .person-card.prio-green { border-left-color: var(--green); }
+
+    .p-name { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .p-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .p-right { text-align: right; flex-shrink: 0; }
+    .p-amount { font-size: 16px; font-weight: 800; }
+
+    .prio-badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-top: 4px;
+    }
+    .prio-badge.red { background: var(--red-bg); color: var(--red); }
+    .prio-badge.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .prio-badge.green { background: var(--green-bg); color: var(--green); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: none;
+      font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-gray { background: var(--border); color: var(--text); }
+
+    .fine-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .del-mini {
+      background: transparent; border: none; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; padding: 4px 8px;
+    }
+
+    .note-item {
+      padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .note-item:last-child { border-bottom: none; }
+    .note-time { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); display: flex; padding-bottom: var(--safe-bottom); z-index: 50;
+    }
+    nav button {
+      flex: 1; background: none; border: none; padding: 8px 4px; font-size: 11px; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    nav button.active { color: var(--primary); font-weight: 700; }
+    nav button span.ico { font-size: 20px; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      z-index: 100; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); color: var(--text); width: 100%; max-width: 680px;
+      border-radius: 20px 20px 0 0; padding: 18px 16px calc(26px + var(--safe-bottom));
+      max-height: 92vh; overflow-y: auto; border-top: 1px solid var(--border);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h2 { margin: 0; font-size: 20px; }
+    .close-btn { background: var(--border); color: var(--text); border: none; width: 32px; height: 32px; border-radius: 16px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="page-title">Vorführer</h1>
+  <div class="header-actions">
+    <button class="btn-icon" id="dark-btn" onclick="toggleDarkMode()">🌙 Dark</button>
+    <button class="btn-top" id="top-add-btn" onclick="openAddPersonModal()">+ Person</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: VORFÜHRER -->
+  <div id="tab-vorfuehrer" class="tab-content active">
+    <div class="summary-strip">
+      <div class="pill-stat">
+        <div class="num" style="color:var(--red);" id="stat-red">0</div>
+        <div class="lbl">&lt; 3 Mon. (Rot)</div>
+      </div>
+      <div class="pill-stat">
+        <div class="num" style="color:var(--yellow);" id="stat-yellow">0</div>
+        <div class="lbl">3–6 Mon. (Gelb)</div>
+      </div>
+      <div class="pill-stat">
+        <div class="num" id="stat-sum">0,00 €</div>
+        <div class="lbl">Offen gesamt</div>
+      </div>
+    </div>
+
+    <input type="search" id="search-input" placeholder="🔍 Name, Adresse oder PAD-Kennzahl suchen..." oninput="renderList()" />
+
+    <div class="sort-bar">
+      <button class="chip active" id="sort-prio" onclick="setSort('prio')">🚦 Dringlichkeit</button>
+      <button class="chip" id="sort-alpha" onclick="setSort('alpha')">🔤 Alphabetisch</button>
+      <button class="chip" id="sort-amount" onclick="setSort('amount')">💶 Strafbetrag</button>
+      <button class="chip" id="filter-red-only" onclick="toggleRedOnly()">🔴 Nur Rot</button>
+    </div>
+
+    <div class="section-title" id="list-count-label">PERSONEN (0)</div>
+    <div id="person-list"></div>
+  </div>
+
+  <!-- TAB 2: SETUP & BACKUP -->
+  <div id="tab-setup" class="tab-content">
+    <div class="card">
+      <h3 style="margin-top:0;">Erscheinungsbild</h3>
+      <div class="grid-2">
+        <button class="btn btn-gray" onclick="setDarkMode(false)">☀️ Hellmodus</button>
+        <button class="btn btn-primary" onclick="setDarkMode(true)">🌙 Darkmodus</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Standard-E-Mail für Berichte (optional)</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">Wird beim Klick auf „Per E-Mail senden“ vorausgefüllt.</p>
+      <input type="email" id="default-email-input" placeholder="name@dienststelle.at" onchange="saveDefaultEmail()" />
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Datensicherung (Backup)</h3>
+      <button class="btn btn-gray" onclick="exportBackup()">📋 Backup in Zwischenablage kopieren</button>
+      <button class="btn btn-gray" onclick="importBackup()">📥 Backup wiederherstellen</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--red);">Daten löschen</h3>
+      <button class="btn btn-red" onclick="resetAll()">Alle Einträge komplett löschen</button>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <button class="active" onclick="switchTab('vorfuehrer', this)"><span class="ico">🚨</span>Vorführer</button>
+  <button onclick="switchTab('setup', this)"><span class="ico">⚙️</span>Setup & Backup</button>
+</nav>
+
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'dienst_vorfuehrer_v1';
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          persons: parsed.persons || [],
+          defaultEmail: parsed.defaultEmail || '',
+          darkMode: !!parsed.darkMode
+        };
+      } catch (e) {}
+    }
+    return { persons: [], defaultEmail: '', darkMode: false };
+  }
+
+  let state = loadState();
+  let currentSort = 'prio';
+  let redOnly = false;
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+  }
+
+  function applyDarkMode() {
+    document.body.classList.toggle('dark-mode', !!state.darkMode);
+    const btn = document.getElementById('dark-btn');
+    if (btn) btn.innerText = state.darkMode ? '☀️ Hell' : '🌙 Dark';
+  }
+
+  function setDarkMode(enabled) {
+    state.darkMode = !!enabled;
+    applyDarkMode();
+    saveState();
+  }
+
+  function toggleDarkMode() {
+    setDarkMode(!state.darkMode);
+  }
+
+  function parseDecimal(val) {
+    if (typeof val === 'number') return val;
+    if (!val) return NaN;
+    return parseFloat(String(val).replace(',', '.').trim());
+  }
+
+  function fmtMoney(n) {
+    return (n || 0).toFixed(2).replace('.', ',') + ' €';
+  }
+
+  function formatDateDE(iso) {
+    if (!iso) return '—';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    return `${parts[2]}.${parts[1]}.${parts[0]}`; }  function nowTimestamp() { const d = new Date(); const date = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); return `${date} um ${time} Uhr`; }  function getTotalFine(person) { return (person.fines \vert{}\vert{} []).reduce((sum, f) => sum + (Number(f.amount) \vert{}\vert{} 0), 0); }  function getUrgency(expiryDateStr) { if (!expiryDateStr) { return { level: 'green', rank: 3, label: 'Kein Verjährungsdatum', daysLeft: 99999 }; } const today = new Date(); today.setHours(0, 0, 0, 0); const exp = new Date(expiryDateStr + 'T00:00:00'); if (isNaN(exp.getTime())) { return { level: 'green', rank: 3, label: 'Datum prüfen', daysLeft: 99999 }; }  const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24)); const threeMonths = new Date(today); threeMonths.setMonth(threeMonths.getMonth() + 3); const sixMonths = new Date(today); sixMonths.setMonth(sixMonths.getMonth() + 6);  if (exp < today) { return { level: 'red', rank: 0, label: `ABGELAUFEN (${formatDateDE(expiryDateStr)})`, daysLeft: diffDays };
+    }
+    if (exp < threeMonths) {
+      return { level: 'red', rank: 1, label: `KRITISCH · ${diffDays} Tage (${formatDateDE(expiryDateStr)})`, daysLeft: diffDays };
+    }
+    if (exp <= sixMonths) {
+      return { level: 'yellow', rank: 2, label: `3–6 Mon. · ${formatDateDE(expiryDateStr)}`, daysLeft: diffDays }; } return { level: 'green', rank: 3, label: `> 6 Mon. · ${formatDateDE(expiryDateStr)}`, daysLeft: diffDays };
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+    document.getElementById('page-title').innerText = tab === 'vorfuehrer' ? 'Vorführer' : 'Setup & Backup';
+    document.getElementById('top-add-btn').style.display = tab === 'vorfuehrer' ? 'inline-block' : 'none';
+    renderAll();
+  }
+
+  function setSort(mode) {
+    currentSort = mode;
+    ['prio', 'alpha', 'amount'].forEach(m => {
+      document.getElementById('sort-' + m)?.classList.toggle('active', m === mode);
+    });
+    renderList();
+  }
+
+  function toggleRedOnly() {
+    redOnly = !redOnly;
+    document.getElementById('filter-red-only')?.classList.toggle('active', redOnly);
+    renderList();
+  }
+
+  function openModal(html) {
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-backdrop').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal-backdrop').classList.remove('open');
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target.id === 'modal-backdrop') closeModal();
+  }
+
+  function openAddPersonModal() {
+    openModal(`
+      <div class="modal-header">
+        <h2>Neue Person (Vorführer)</h2>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Nachname *</label>
+          <input type="text" id="f-last" placeholder="MUSTERMANN" />
+        </div>
+        <div>
+          <label>Vorname</label>
+          <input type="text" id="f-first" placeholder="Max" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Geburtsdatum</label>
+          <input type="date" id="f-dob" />
+        </div>
+        <div>
+          <label>Verjährungsdatum *</label>
+          <input type="date" id="f-expiry" />
+        </div>
+      </div>
+      <label>Adresse</label>
+      <input type="text" id="f-address" placeholder="Straße Hausnummer, PLZ Ort" />
+      <label>PAD-Kennzahl / Akte</label>
+      <input type="text" id="f-pad" placeholder="z. B. PAD/26/123456/001" />
+      <div class="grid-2">
+        <div>
+          <label>Erster Strafbetrag (€)</label>
+          <input type="text" inputmode="decimal" id="f-fine-amt" placeholder="0,00" />
+        </div>
+        <div>
+          <label>Grund / Aktenvermerk</label>
+          <input type="text" id="f-fine-note" placeholder="z. B. VStG" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="createPerson()">Speichern</button>
+    `);
+    setTimeout(() => document.getElementById('f-last')?.focus(), 80);
+  }
+
+  function createPerson() {
+    const lastName = document.getElementById('f-last').value.trim();
+    const firstName = document.getElementById('f-first').value.trim();
+    const dob = document.getElementById('f-dob').value;
+    const expiryDate = document.getElementById('f-expiry').value;
+    const address = document.getElementById('f-address').value.trim();
+    const padNumber = document.getElementById('f-pad').value.trim();
+    const firstAmt = parseDecimal(document.getElementById('f-fine-amt').value);
+    const firstNote = document.getElementById('f-fine-note').value.trim();
+
+    if (!lastName && !firstName) return alert('Bitte mindestens einen Namen oder ein Kürzel eingeben.');
+
+    const fines = [];
+    if (!isNaN(firstAmt) && firstAmt > 0) {
+      fines.push({ id: 'fn_' + Date.now(), amount: firstAmt, label: firstNote || 'Strafe' });
+    }
+
+    state.persons.push({
+      id: 'vf_' + Date.now(),
+      lastName,
+      firstName,
+      dob,
+      address,
+      expiryDate,
+      padNumber,
+      fines,
+      notes: []
+    });
+
+    saveState();
+    closeModal();
+  }
+
+  function openPersonDetail(id) {
+    const p = state.persons.find(x => x.id === id);
+    if (!p) return;
+
+    const urg = getUrgency(p.expiryDate);
+    const total = getTotalFine(p);
+    const fullName = [p.lastName, p.firstName].filter(Boolean).join(' ') || 'Unbenannt';
+    const mapsUrl = p.address ? `https://maps.apple.com/?daddr=${encodeURIComponent(p.address)}` : ''; const defaultNoteText = `${nowTimestamp()}: Person an der Wohnadresse nicht angetroffen.`;
+
+    const finesHtml = (p.fines || []).length === 0
+      ? '<div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Keine offenen Beträge eingetragen.</div>'
+      : p.fines.map(f => `
+          <div class="fine-row">
+            <div>
+              <div style="font-weight:700; font-size:14px;">${fmtMoney(f.amount)}</div>
+              <div style="font-size:12px; color:var(--muted);">${f.label || 'Strafbetrag'}</div>
+            </div>
+            <button class="del-mini" onclick="removeFine('${p.id}', '${f.id}')">✕</button>
+          </div>
+        `).join('');
+
+    const notesHtml = (p.notes || []).length === 0
+      ? '<div style="font-size:13px; color:var(--muted);">Noch keine Nachschau-Notizen gespeichert.</div>'
+      : p.notes.map(n => `
+          <div class="note-item">
+            <div class="note-time">${n.timestamp}</div>
+            <div>${n.text}</div>
+          </div>
+        `).join('');
+
+    openModal(`
+      <div class="modal-header">
+        <div>
+          <h2>${fullName}</h2>
+          <span class="prio-badge ${urg.level}">${urg.label}</span>
+        </div>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="section-title" style="margin-top:4px;">STAMMDATEN & FRIST</div>
+      <div class="grid-2">
+        <div>
+          <label>Nachname</label>
+          <input type="text" id="ed-last" value="${escapeAttr(p.lastName)}" />
+        </div>
+        <div>
+          <label>Vorname</label>
+          <input type="text" id="ed-first" value="${escapeAttr(p.firstName)}" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Geburtsdatum</label>
+          <input type="date" id="ed-dob" value="${escapeAttr(p.dob)}" />
+        </div>
+        <div>
+          <label>Verjährungsdatum</label>
+          <input type="date" id="ed-expiry" value="${escapeAttr(p.expiryDate)}" />
+        </div>
+      </div>
+      <label>Adresse</label>
+      <input type="text" id="ed-address" value="${escapeAttr(p.address)}" placeholder="Straße Hausnummer, PLZ Ort" />
+      <label>PAD-Kennzahl</label>
+      <input type="text" id="ed-pad" value="${escapeAttr(p.padNumber)}" placeholder="PAD-Kennzahl / Akte" />
+
+      <button class="btn btn-primary" onclick="savePersonFields('${p.id}')">💾 Stammdaten speichern</button>
+
+      <div class="grid-2" style="margin-top:6px;">
+        ${mapsUrl
+          ? `<a class="btn btn-green" href="${mapsUrl}" target="_blank">🗺️ Route in Maps</a>`
+          : `<button class="btn btn-gray" onclick="alert('Bitte zuerst eine Adresse speichern.')">🗺️ Keine Adresse</button>`}
+        <button class="btn btn-orange" onclick="downloadCalendarReminder('${p.id}')">📅 Kalender-Erinnerung</button>
+      </div>
+
+      <div class="section-title" style="margin-top:18px;">STRAFBETRÄGE · GESAMT: ${fmtMoney(total)}</div>
+      <div class="card" style="padding:12px;">
+        ${finesHtml}
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <input type="text" inputmode="decimal" id="add-fine-amt" placeholder="Betrag (€)" style="margin:0;" />
+          </div>
+          <div>
+            <input type="text" id="add-fine-label" placeholder="Vermerk / Akte" style="margin:0;" />
+          </div>
+        </div>
+        <button class="btn btn-gray" style="margin-top:8px;" onclick="addFine('${p.id}')">+ Weiteren Betrag hinzufügen</button>
+      </div>
+
+      <div class="section-title" style="margin-top:18px;">NACHSCHAU / NICHT ANGETROFFEN</div>
+      <div class="card" style="padding:12px;">
+        <button class="btn btn-orange" style="margin-top:0; margin-bottom:8px;" onclick="stamp
