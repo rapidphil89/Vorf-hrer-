@@ -162,13 +162,12 @@
 <header>
   <h1 id="page-title">Vorführer</h1>
   <div class="header-actions">
-    <button class="btn-icon" id="dark-btn" onclick="toggleDarkMode()">🌙 Dark</button>
-    <button class="btn-top" id="top-add-btn" onclick="openAddPersonModal()">+ Person</button>
+    <button type="button" class="btn-icon" id="dark-btn" onclick="toggleDarkMode()">🌙 Dark</button>
+    <button type="button" class="btn-top" id="top-add-btn" onclick="openAddPersonModal()">+ Person</button>
   </div>
 </header>
 
 <main>
-  <!-- TAB 1: VORFÜHRER -->
   <div id="tab-vorfuehrer" class="tab-content active">
     <div class="summary-strip">
       <div class="pill-stat">
@@ -188,23 +187,22 @@
     <input type="search" id="search-input" placeholder="🔍 Name, Adresse oder PAD-Kennzahl suchen..." oninput="renderList()" />
 
     <div class="sort-bar">
-      <button class="chip active" id="sort-prio" onclick="setSort('prio')">🚦 Dringlichkeit</button>
-      <button class="chip" id="sort-alpha" onclick="setSort('alpha')">🔤 Alphabetisch</button>
-      <button class="chip" id="sort-amount" onclick="setSort('amount')">💶 Strafbetrag</button>
-      <button class="chip" id="filter-red-only" onclick="toggleRedOnly()">🔴 Nur Rot</button>
+      <button type="button" class="chip active" id="sort-prio" onclick="setSort('prio')">🚦 Dringlichkeit</button>
+      <button type="button" class="chip" id="sort-alpha" onclick="setSort('alpha')">🔤 Alphabetisch</button>
+      <button type="button" class="chip" id="sort-amount" onclick="setSort('amount')">💶 Strafbetrag</button>
+      <button type="button" class="chip" id="filter-red-only" onclick="toggleRedOnly()">🔴 Nur Rot</button>
     </div>
 
     <div class="section-title" id="list-count-label">PERSONEN (0)</div>
     <div id="person-list"></div>
   </div>
 
-  <!-- TAB 2: SETUP & BACKUP -->
   <div id="tab-setup" class="tab-content">
     <div class="card">
       <h3 style="margin-top:0;">Erscheinungsbild</h3>
       <div class="grid-2">
-        <button class="btn btn-gray" onclick="setDarkMode(false)">☀️ Hellmodus</button>
-        <button class="btn btn-primary" onclick="setDarkMode(true)">🌙 Darkmodus</button>
+        <button type="button" class="btn btn-gray" onclick="setDarkMode(false)">☀️ Hellmodus</button>
+        <button type="button" class="btn btn-primary" onclick="setDarkMode(true)">🌙 Darkmodus</button>
       </div>
     </div>
 
@@ -216,24 +214,24 @@
 
     <div class="card">
       <h3 style="margin-top:0;">Datensicherung (Backup)</h3>
-      <button class="btn btn-gray" onclick="exportBackup()">📋 Backup in Zwischenablage kopieren</button>
-      <button class="btn btn-gray" onclick="importBackup()">📥 Backup wiederherstellen</button>
+      <button type="button" class="btn btn-gray" onclick="exportBackup()">📋 Backup in Zwischenablage kopieren</button>
+      <button type="button" class="btn btn-gray" onclick="importBackup()">📥 Backup wiederherstellen</button>
     </div>
 
     <div class="card">
       <h3 style="margin-top:0; color:var(--red);">Daten löschen</h3>
-      <button class="btn btn-red" onclick="resetAll()">Alle Einträge komplett löschen</button>
+      <button type="button" class="btn btn-red" onclick="resetAll()">Alle Einträge komplett löschen</button>
     </div>
   </div>
 </main>
 
 <nav>
-  <button class="active" onclick="switchTab('vorfuehrer', this)"><span class="ico">🚨</span>Vorführer</button>
-  <button onclick="switchTab('setup', this)"><span class="ico">⚙️</span>Setup & Backup</button>
+  <button type="button" class="active" onclick="switchTab('vorfuehrer', this)"><span class="ico">🚨</span>Vorführer</button>
+  <button type="button" onclick="switchTab('setup', this)"><span class="ico">⚙️</span>Setup & Backup</button>
 </nav>
 
 <div class="modal-backdrop" id="modal-backdrop" onclick="closeModalOnBg(event)">
-  <div class="modal" id="modal-content"></div>
+  <div class="modal" id="modal-content" onclick="event.stopPropagation()"></div>
 </div>
 
 <script>
@@ -245,7 +243,7 @@
       try {
         const parsed = JSON.parse(raw);
         return {
-          persons: parsed.persons || [],
+          persons: Array.isArray(parsed.persons) ? parsed.persons : [],
           defaultEmail: parsed.defaultEmail || '',
           darkMode: !!parsed.darkMode
         };
@@ -259,7 +257,11 @@
   let redOnly = false;
 
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      alert('Speicherproblem im Browser (z. B. Privates Surfen).');
+    }
     renderAll();
   }
 
@@ -293,13 +295,47 @@
     if (!iso) return '—';
     const parts = iso.split('-');
     if (parts.length !== 3) return iso;
-    return `${parts[2]}.${parts[1]}.${parts[0]}`; }  function nowTimestamp() { const d = new Date(); const date = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); return `${date} um ${time} Uhr`; }  function getTotalFine(person) { return (person.fines \vert{}\vert{} []).reduce((sum, f) => sum + (Number(f.amount) \vert{}\vert{} 0), 0); }  function getUrgency(expiryDateStr) { if (!expiryDateStr) { return { level: 'green', rank: 3, label: 'Kein Verjährungsdatum', daysLeft: 99999 }; } const today = new Date(); today.setHours(0, 0, 0, 0); const exp = new Date(expiryDateStr + 'T00:00:00'); if (isNaN(exp.getTime())) { return { level: 'green', rank: 3, label: 'Datum prüfen', daysLeft: 99999 }; }  const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24)); const threeMonths = new Date(today); threeMonths.setMonth(threeMonths.getMonth() + 3); const sixMonths = new Date(today); sixMonths.setMonth(sixMonths.getMonth() + 6);  if (exp < today) { return { level: 'red', rank: 0, label: `ABGELAUFEN (${formatDateDE(expiryDateStr)})`, daysLeft: diffDays };
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+  }
+
+  function nowTimestamp() {
+    const d = new Date();
+    const date = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    return `${date} um ${time} Uhr`;
+  }
+
+  function getTotalFine(person) {
+    return (person.fines || []).reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+  }
+
+  function getUrgency(expiryDateStr) {
+    if (!expiryDateStr) {
+      return { level: 'green', rank: 3, label: 'Kein Verjährungsdatum', daysLeft: 99999 };
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const exp = new Date(expiryDateStr + 'T00:00:00');
+    if (isNaN(exp.getTime())) {
+      return { level: 'green', rank: 3, label: 'Datum prüfen', daysLeft: 99999 };
+    }
+
+    const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+    const threeMonths = new Date(today);
+    threeMonths.setMonth(threeMonths.getMonth() + 3);
+    const sixMonths = new Date(today);
+    sixMonths.setMonth(sixMonths.getMonth() + 6);
+
+    if (exp < today) {
+      return { level: 'red', rank: 0, label: `ABGELAUFEN (${formatDateDE(expiryDateStr)})`, daysLeft: diffDays };
     }
     if (exp < threeMonths) {
       return { level: 'red', rank: 1, label: `KRITISCH · ${diffDays} Tage (${formatDateDE(expiryDateStr)})`, daysLeft: diffDays };
     }
     if (exp <= sixMonths) {
-      return { level: 'yellow', rank: 2, label: `3–6 Mon. · ${formatDateDE(expiryDateStr)}`, daysLeft: diffDays }; } return { level: 'green', rank: 3, label: `> 6 Mon. · ${formatDateDE(expiryDateStr)}`, daysLeft: diffDays };
+      return { level: 'yellow', rank: 2, label: `3–6 Mon. · ${formatDateDE(expiryDateStr)}`, daysLeft: diffDays };
+    }
+    return { level: 'green', rank: 3, label: `> 6 Mon. · ${formatDateDE(expiryDateStr)}`, daysLeft: diffDays };
   }
 
   function switchTab(tab, btn) {
@@ -343,16 +379,16 @@
     openModal(`
       <div class="modal-header">
         <h2>Neue Person (Vorführer)</h2>
-        <button class="close-btn" onclick="closeModal()">✕</button>
+        <button type="button" class="close-btn" onclick="closeModal()">✕</button>
       </div>
       <div class="grid-2">
         <div>
           <label>Nachname *</label>
-          <input type="text" id="f-last" placeholder="MUSTERMANN" />
+          <input type="text" id="f-last" placeholder="MUSTERMANN" autocomplete="off" />
         </div>
         <div>
           <label>Vorname</label>
-          <input type="text" id="f-first" placeholder="Max" />
+          <input type="text" id="f-first" placeholder="Max" autocomplete="off" />
         </div>
       </div>
       <div class="grid-2">
@@ -366,35 +402,46 @@
         </div>
       </div>
       <label>Adresse</label>
-      <input type="text" id="f-address" placeholder="Straße Hausnummer, PLZ Ort" />
+      <input type="text" id="f-address" placeholder="Straße Hausnummer, PLZ Ort" autocomplete="off" />
       <label>PAD-Kennzahl / Akte</label>
-      <input type="text" id="f-pad" placeholder="z. B. PAD/26/123456/001" />
+      <input type="text" id="f-pad" placeholder="z. B. PAD/26/123456/001" autocomplete="off" />
       <div class="grid-2">
         <div>
           <label>Erster Strafbetrag (€)</label>
-          <input type="text" inputmode="decimal" id="f-fine-amt" placeholder="0,00" />
+          <input type="text" inputmode="decimal" id="f-fine-amt" placeholder="0,00" autocomplete="off" />
         </div>
         <div>
           <label>Grund / Aktenvermerk</label>
-          <input type="text" id="f-fine-note" placeholder="z. B. VStG" />
+          <input type="text" id="f-fine-note" placeholder="z. B. VStG" autocomplete="off" />
         </div>
       </div>
-      <button class="btn btn-primary" onclick="createPerson()">Speichern</button>
+      <button type="button" class="btn btn-primary" onclick="createPerson()">Speichern</button>
     `);
-    setTimeout(() => document.getElementById('f-last')?.focus(), 80);
   }
 
   function createPerson() {
-    const lastName = document.getElementById('f-last').value.trim();
-    const firstName = document.getElementById('f-first').value.trim();
-    const dob = document.getElementById('f-dob').value;
-    const expiryDate = document.getElementById('f-expiry').value;
-    const address = document.getElementById('f-address').value.trim();
-    const padNumber = document.getElementById('f-pad').value.trim();
-    const firstAmt = parseDecimal(document.getElementById('f-fine-amt').value);
-    const firstNote = document.getElementById('f-fine-note').value.trim();
+    const lastEl = document.getElementById('f-last');
+    const firstEl = document.getElementById('f-first');
+    const dobEl = document.getElementById('f-dob');
+    const expiryEl = document.getElementById('f-expiry');
+    const addrEl = document.getElementById('f-address');
+    const padEl = document.getElementById('f-pad');
+    const fineAmtEl = document.getElementById('f-fine-amt');
+    const fineNoteEl = document.getElementById('f-fine-note');
 
-    if (!lastName && !firstName) return alert('Bitte mindestens einen Namen oder ein Kürzel eingeben.');
+    const lastName = (lastEl?.value || '').trim();
+    const firstName = (firstEl?.value || '').trim();
+    const dob = dobEl?.value || '';
+    const expiryDate = expiryEl?.value || '';
+    const address = (addrEl?.value || '').trim();
+    const padNumber = (padEl?.value || '').trim();
+    const firstAmt = parseDecimal(fineAmtEl?.value || '');
+    const firstNote = (fineNoteEl?.value || '').trim();
+
+    if (!lastName && !firstName) {
+      alert('Bitte mindestens einen Nachnamen oder Vornamen eingeben.');
+      return;
+    }
 
     const fines = [];
     if (!isNaN(firstAmt) && firstAmt > 0) {
@@ -402,7 +449,7 @@
     }
 
     state.persons.push({
-      id: 'vf_' + Date.now(),
+      id: 'vf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       lastName,
       firstName,
       dob,
@@ -413,8 +460,8 @@
       notes: []
     });
 
-    saveState();
     closeModal();
+    saveState();
   }
 
   function openPersonDetail(id) {
@@ -424,7 +471,8 @@
     const urg = getUrgency(p.expiryDate);
     const total = getTotalFine(p);
     const fullName = [p.lastName, p.firstName].filter(Boolean).join(' ') || 'Unbenannt';
-    const mapsUrl = p.address ? `https://maps.apple.com/?daddr=${encodeURIComponent(p.address)}` : ''; const defaultNoteText = `${nowTimestamp()}: Person an der Wohnadresse nicht angetroffen.`;
+    const mapsUrl = p.address ? `https://maps.apple.com/?daddr=${encodeURIComponent(p.address)}` : '';
+    const defaultNoteText = `${nowTimestamp()}: Person an der Wohnadresse nicht angetroffen.`;
 
     const finesHtml = (p.fines || []).length === 0
       ? '<div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Keine offenen Beträge eingetragen.</div>'
@@ -434,7 +482,7 @@
               <div style="font-weight:700; font-size:14px;">${fmtMoney(f.amount)}</div>
               <div style="font-size:12px; color:var(--muted);">${f.label || 'Strafbetrag'}</div>
             </div>
-            <button class="del-mini" onclick="removeFine('${p.id}', '${f.id}')">✕</button>
+            <button type="button" class="del-mini" onclick="removeFine('${p.id}', '${f.id}')">✕</button>
           </div>
         `).join('');
 
@@ -453,7 +501,7 @@
           <h2>${fullName}</h2>
           <span class="prio-badge ${urg.level}">${urg.label}</span>
         </div>
-        <button class="close-btn" onclick="closeModal()">✕</button>
+        <button type="button" class="close-btn" onclick="closeModal()">✕</button>
       </div>
 
       <div class="section-title" style="margin-top:4px;">STAMMDATEN & FRIST</div>
@@ -482,13 +530,13 @@
       <label>PAD-Kennzahl</label>
       <input type="text" id="ed-pad" value="${escapeAttr(p.padNumber)}" placeholder="PAD-Kennzahl / Akte" />
 
-      <button class="btn btn-primary" onclick="savePersonFields('${p.id}')">💾 Stammdaten speichern</button>
+      <button type="button" class="btn btn-primary" onclick="savePersonFields('${p.id}')">💾 Stammdaten speichern</button>
 
       <div class="grid-2" style="margin-top:6px;">
         ${mapsUrl
           ? `<a class="btn btn-green" href="${mapsUrl}" target="_blank">🗺️ Route in Maps</a>`
-          : `<button class="btn btn-gray" onclick="alert('Bitte zuerst eine Adresse speichern.')">🗺️ Keine Adresse</button>`}
-        <button class="btn btn-orange" onclick="downloadCalendarReminder('${p.id}')">📅 Kalender-Erinnerung</button>
+          : `<button type="button" class="btn btn-gray" onclick="alert('Bitte zuerst eine Adresse speichern.')">🗺️ Keine Adresse</button>`}
+        <button type="button" class="btn btn-orange" onclick="downloadCalendarReminder('${p.id}')">📅 Kalender-Erinnerung</button>
       </div>
 
       <div class="section-title" style="margin-top:18px;">STRAFBETRÄGE · GESAMT: ${fmtMoney(total)}</div>
@@ -502,9 +550,279 @@
             <input type="text" id="add-fine-label" placeholder="Vermerk / Akte" style="margin:0;" />
           </div>
         </div>
-        <button class="btn btn-gray" style="margin-top:8px;" onclick="addFine('${p.id}')">+ Weiteren Betrag hinzufügen</button>
+        <button type="button" class="btn btn-gray" style="margin-top:8px;" onclick="addFine('${p.id}')">+ Weiteren Betrag hinzufügen</button>
       </div>
 
       <div class="section-title" style="margin-top:18px;">NACHSCHAU / NICHT ANGETROFFEN</div>
       <div class="card" style="padding:12px;">
-        <button class="btn btn-orange" style="margin-top:0; margin-bottom:8px;" onclick="stamp
+        <button type="button" class="btn btn-orange" style="margin-top:0; margin-bottom:8px;" onclick="stampNotMetText()">🕒 „Nicht angetroffen“ mit aktueller Zeit einfügen</button>
+        <textarea id="note-draft" rows="3" placeholder="Notiztext...">${defaultNoteText}</textarea>
+        <div class="grid-2">
+          <button type="button" class="btn btn-primary" style="margin-top:0;" onclick="saveNote('${p.id}')">📝 Notiz speichern</button>
+          <button type="button" class="btn btn-gray" style="margin-top:0;" onclick="sendNoteEmail('${p.id}')">✉️ Per E-Mail senden</button>
+        </div>
+      </div>
+
+      <div class="section-title">BISHERIGE NOTIZEN</div>
+      <div class="card" style="padding:10px 12px;">${notesHtml}</div>
+
+      <button type="button" class="btn btn-gray" style="color:var(--red); margin-top:12px;" onclick="deletePerson('${p.id}')">Person / Akt erledigt (löschen)</button>
+    `);
+  }
+
+  function escapeAttr(str) {
+    return String(str || '').replace(/"/g, '&quot;');
+  }
+
+  function savePersonFields(id) {
+    const p = state.persons.find(x => x.id === id);
+    if (!p) return;
+    p.lastName = document.getElementById('ed-last').value.trim();
+    p.firstName = document.getElementById('ed-first').value.trim();
+    p.dob = document.getElementById('ed-dob').value;
+    p.expiryDate = document.getElementById('ed-expiry').value;
+    p.address = document.getElementById('ed-address').value.trim();
+    p.padNumber = document.getElementById('ed-pad').value.trim();
+    saveState();
+    openPersonDetail(id);
+  }
+
+  function addFine(id) {
+    const p = state.persons.find(x => x.id === id);
+    if (!p) return;
+    const amt = parseDecimal(document.getElementById('add-fine-amt').value);
+    const label = document.getElementById('add-fine-label').value.trim();
+    if (isNaN(amt) || amt <= 0) return alert('Bitte einen gültigen Strafbetrag eingeben.');
+    p.fines = p.fines || [];
+    p.fines.push({ id: 'fn_' + Date.now(), amount: amt, label: label || 'Strafe' });
+    saveState();
+    openPersonDetail(id);
+  }
+
+  function removeFine(personId, fineId) {
+    const p = state.persons.find(x => x.id === personId);
+    if (!p) return;
+    p.fines = (p.fines || []).filter(f => f.id !== fineId);
+    saveState();
+    openPersonDetail(personId);
+  }
+
+  function stampNotMetText() {
+    const ta = document.getElementById('note-draft');
+    if (!ta) return;
+    const line = `${nowTimestamp()}: Person an der Wohnadresse nicht angetroffen.`;
+    ta.value = ta.value.trim() ? `${line}\n${ta.value.trim()}` : line;
+  }
+
+  function saveNote(id) {
+    const p = state.persons.find(x => x.id === id);
+    const ta = document.getElementById('note-draft');
+    if (!p || !ta) return;
+    const text = ta.value.trim();
+    if (!text) return alert('Bitte einen Notiztext eingeben.');
+    p.notes = p.notes || [];
+    p.notes.unshift({ timestamp: nowTimestamp(), text });
+    saveState();
+    openPersonDetail(id);
+  }
+
+  function sendNoteEmail(id) {
+    const p = state.persons.find(x => x.id === id);
+    const ta = document.getElementById('note-draft');
+    if (!p) return;
+    const fullName = [p.lastName, p.firstName].filter(Boolean).join(' ') || 'Vorführer';
+    const noteBody = ta ? ta.value.trim() : `${nowTimestamp()}: Person nicht angetroffen.`;
+    const subject = `Vorführer: ${fullName}${p.padNumber ? ' (' + p.padNumber + ')' : ''}`;
+    const body = [
+      `Person: ${fullName}`,
+      p.dob ? `Geburtsdatum: ${formatDateDE(p.dob)}` : '',
+      p.address ? `Adresse: ${p.address}` : '',
+      p.padNumber ? `PAD-Kennzahl: ${p.padNumber}` : '',
+      `Offener Gesamtbetrag: ${fmtMoney(getTotalFine(p))}`,
+      p.expiryDate ? `Verjährung: ${formatDateDE(p.expiryDate)}` : '',
+      '',
+      'Vermerk / Nachschau:',
+      noteBody
+    ].filter(Boolean).join('\n');
+
+    const to = encodeURIComponent(state.defaultEmail || '');
+    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function downloadCalendarReminder(id) {
+    const p = state.persons.find(x => x.id === id);
+    if (!p || !p.expiryDate) return alert('Bitte zuerst ein Verjährungsdatum eintragen und speichern.');
+    const exp = new Date(p.expiryDate + 'T09:00:00');
+    const warn = new Date(exp);
+    warn.setMonth(warn.getMonth() - 3);
+    const target = warn > new Date() ? warn : exp;
+
+    const pad2 = n => String(n).padStart(2, '0');
+    const dt = `${target.getFullYear()}${pad2(target.getMonth() + 1)}${pad2(target.getDate())}T090000`;
+    const fullName = [p.lastName, p.firstName].filter(Boolean).join(' ') || 'Vorführer';
+
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Dienst-Tool//Vorführer//DE',
+      'BEGIN:VEVENT',
+      `UID:vf-${p.id}-${Date.now()}@diensttool`,
+      `DTSTAMP:${dt}`,
+      `DTSTART:${dt}`,
+      `SUMMARY:🚨 Vorführer Frist: ${fullName}`,
+      `DESCRIPTION:Verjährung am ${formatDateDE(p.expiryDate)} | Betrag: ${fmtMoney(getTotalFine(p))} | PAD: ${p.padNumber || '-'}`,
+      'BEGIN:VALARM',
+      'TRIGGER:-PT0M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:Vorführer Verjährungs-Erinnerung',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Erinnerung_${fullName.replace(/\s+/g, '_')}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function deletePerson(id) {
+    if (!confirm('Eintrag wirklich löschen?')) return;
+    state.persons = state.persons.filter(x => x.id !== id);
+    saveState();
+    closeModal();
+  }
+
+  function renderList() {
+    const q = (document.getElementById('search-input').value || '').toLowerCase();
+
+    let redCount = 0;
+    let yellowCount = 0;
+    let totalOpenAll = 0;
+
+    state.persons.forEach(p => {
+      const u = getUrgency(p.expiryDate);
+      if (u.level === 'red') redCount++;
+      if (u.level === 'yellow') yellowCount++;
+      totalOpenAll += getTotalFine(p);
+    });
+
+    document.getElementById('stat-red').innerText = redCount;
+    document.getElementById('stat-yellow').innerText = yellowCount;
+    document.getElementById('stat-sum').innerText = fmtMoney(totalOpenAll);
+
+    let list = state.persons.filter(p => {
+      const u = getUrgency(p.expiryDate);
+      if (redOnly && u.level !== 'red') return false;
+      const hay = `${p.lastName} ${p.firstName} ${p.address} ${p.padNumber}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    list.sort((a, b) => {
+      if (currentSort === 'alpha') {
+        const na = `${a.lastName} ${a.firstName}`.trim();
+        const nb = `${b.lastName} ${b.firstName}`.trim();
+        return na.localeCompare(nb, 'de', { sensitivity: 'base' });
+      }
+      if (currentSort === 'amount') {
+        return getTotalFine(b) - getTotalFine(a);
+      }
+      const ua = getUrgency(a.expiryDate);
+      const ub = getUrgency(b.expiryDate);
+      if (ua.rank !== ub.rank) return ua.rank - ub.rank;
+      return ua.daysLeft - ub.daysLeft;
+    });
+
+    document.getElementById('list-count-label').innerText = `PERSONEN (${list.length})`;
+    const container = document.getElementById('person-list');
+
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div class="card" style="text-align:center; padding:26px 16px;">
+          <div style="font-size:32px; margin-bottom:8px;">📋</div>
+          <div style="font-weight:700; font-size:17px; margin-bottom:6px;">Keine Personen in dieser Ansicht</div>
+          <div style="font-size:13px; color:var(--muted); margin-bottom:14px;">Lege oben rechts über „+ Person“ deinen ersten Vorführer an.</div>
+          <button type="button" class="btn btn-primary" onclick="openAddPersonModal()">+ Person anlegen</button>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = list.map(p => {
+      const urg = getUrgency(p.expiryDate);
+      const fullName = [p.lastName, p.firstName].filter(Boolean).join(' ') || 'Unbenannt';
+      const total = getTotalFine(p);
+      const fineCount = (p.fines || []).length;
+
+      return `
+        <div class="person-card prio-${urg.level}" onclick="openPersonDetail('${p.id}')">
+          <div style="min-width:0; flex:1;">
+            <div class="p-name">
+              <span>${fullName}</span>
+            </div>
+            <div class="p-meta">
+              ${p.address ? `📍 ${p.address}` : 'Keine Adresse'}
+              ${p.padNumber ? ` · PAD: ${p.padNumber}` : ''}
+            </div>
+            <span class="prio-badge ${urg.level}">${urg.label}</span>
+          </div>
+          <div class="p-right">
+            <div class="p-amount">${fmtMoney(total)}</div>
+            <div class="p-meta">${fineCount} ${fineCount === 1 ? 'Strafe' : 'Strafen'}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function saveDefaultEmail() {
+    state.defaultEmail = document.getElementById('default-email-input').value.trim();
+    saveState();
+  }
+
+  function exportBackup() {
+    const str = JSON.stringify(state);
+    navigator.clipboard.writeText(str)
+      .then(() => alert('Backup in Zwischenablage kopiert!'))
+      .catch(() => prompt('Kopiere den Backup-Text manuell:', str));
+  }
+
+  function importBackup() {
+    const str = prompt('Füge hier deinen gesicherten Backup-Text ein:');
+    if (!str) return;
+    try {
+      const parsed = JSON.parse(str);
+      if (parsed && Array.isArray(parsed.persons)) {
+        state = parsed;
+        saveState();
+        alert('Backup erfolgreich wiederhergestellt!');
+      } else {
+        alert('Ungültiges Backup-Format.');
+      }
+    } catch (e) {
+      alert('Fehler beim Einlesen des Backups.');
+    }
+  }
+
+  function resetAll() {
+    if (!confirm('Wirklich ALLE gespeicherten Einträge löschen?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+
+  function renderAll() {
+    applyDarkMode();
+    const emailEl = document.getElementById('default-email-input');
+    if (emailEl) emailEl.value = state.defaultEmail || '';
+    renderList();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
