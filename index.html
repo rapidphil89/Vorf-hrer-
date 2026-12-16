@@ -116,20 +116,6 @@
       flex-shrink: 0;
     }
 
-    .btn-theme {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
     .btn-add-top {
       background: var(--primary);
       border: none;
@@ -769,7 +755,6 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="btn-theme" id="themeToggleBtn" type="button" onclick="toggleTheme()">☀️ Hell</button>
         <button class="btn-add-top" id="topAddBtn" type="button" onclick="openCreateModal()">+ Person</button>
       </div>
     </div>
@@ -809,6 +794,11 @@
 
   <!-- Setup & Backup Ansicht -->
   <main class="container" id="setupView" style="display:none;">
+    <div class="block-title">ANZEIGE / FARBMODUS</div>
+    <div class="card-box">
+      <button type="button" class="btn-full btn-secondary" id="themeToggleBtn" onclick="toggleTheme()">☀️ Auf Hellmodus wechseln</button>
+    </div>
+
     <div class="block-title">E-MAIL EMPFÄNGER FÜR NACHSCHAU-BERICHTE</div>
     <div class="card-box">
       <div class="field-group">
@@ -848,7 +838,7 @@
     </button>
     <button class="nav-btn" data-tab="setup" onclick="switchTab('setup')">
       <span class="nav-ico">⚙️</span>
-      <span>Setup & Backup</span>
+      <span>Setup</span>
     </button>
   </nav>
 
@@ -1121,6 +1111,11 @@
       };
     }
 
+    function updateThemeButtonLabel() {
+      const btn = document.getElementById('themeToggleBtn');
+      btn.textContent = state.settings.lightMode ? '🌙 Auf Darkmodus wechseln' : '☀️ Auf Hellmodus wechseln';
+    }
+
     function loadData() {
       ['vorfuehrer', 'kennzeichen', 'waffen'].forEach(tab => {
         try {
@@ -1150,8 +1145,8 @@
 
       if (state.settings.lightMode) {
         document.body.classList.add('light');
-        document.getElementById('themeToggleBtn').textContent = '🌙 Dunkel';
       }
+      updateThemeButtonLabel();
       document.getElementById('defaultEmailInput').value = state.settings.email || '';
     }
 
@@ -1170,8 +1165,9 @@
     function toggleTheme() {
       state.settings.lightMode = !state.settings.lightMode;
       document.body.classList.toggle('light', state.settings.lightMode);
-      document.getElementById('themeToggleBtn').textContent = state.settings.lightMode ? '🌙 Dunkel' : '☀️ Hell';
+      updateThemeButtonLabel();
       localStorage.setItem(KEYS.settings, JSON.stringify(state.settings));
+      showToast(state.settings.lightMode ? 'Hellmodus aktiviert' : 'Darkmodus aktiviert');
     }
 
     function switchTab(tab) {
@@ -1184,7 +1180,7 @@
         vorfuehrer: 'VORFÜHRER',
         kennzeichen: 'KENNZEICHEN',
         waffen: 'WAFFENÜBERPRÜFUNG',
-        setup: 'SETUP & BACKUP'
+        setup: 'SETUP'
       };
       document.getElementById('headerTitle').textContent = titles[tab] || 'VORFÜHRER';
 
