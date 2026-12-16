@@ -566,14 +566,16 @@
       width: 100%;
       border: none;
       border-radius: 12px;
-      padding: 13px 14px;
-      font-size: 15px;
+      padding: 13px 12px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
+      line-height: 1.25;
+      text-align: center;
     }
 
     .btn-primary {
@@ -613,6 +615,34 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin: 12px 0;
+    }
+
+    /* Frei wählbarer Termin-Picker für Kalender-Erinnerung */
+    .cal-picker-box {
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cal-picker-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-small-confirm {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .fine-item {
@@ -822,7 +852,7 @@
     </button>
   </nav>
 
-  <!-- Detail- & Bearbeitungs-Modal (alle Abschnitte immer sichtbar & scrollbar) -->
+  <!-- Detail- & Bearbeitungs-Modal -->
   <div class="modal-backdrop" id="personModal" onclick="handleBackdropClick(event)">
     <div class="modal-sheet" onclick="event.stopPropagation()">
       <div class="modal-top">
@@ -879,7 +909,16 @@
       <!-- Schnellaktionen Maps & Kalender -->
       <div class="action-row-2">
         <button type="button" class="btn-full btn-green" onclick="openMapsRoute()">🗺️ Route in Maps</button>
-        <button type="button" class="btn-full btn-orange" onclick="addCalendarReminder()">📅 Kalender-Erinnerung</button>
+        <button type="button" class="btn-full btn-orange" onclick="toggleCalendarDatePicker()">📅 Kalender-Erinnerung</button>
+      </div>
+
+      <!-- Frei wählbarer Termin-Tag für Kalender-Erinnerung -->
+      <div class="cal-picker-box" id="calendarPickerBox" style="display:none;">
+        <label class="field-label" for="inpCalendarDate">Termin-Tag wählen (TT.MM.JJJJ)</label>
+        <div class="cal-picker-row">
+          <input type="text" inputmode="numeric" id="inpCalendarDate" class="field-input date-input-de" placeholder="TT.MM.JJJJ" maxlength="10" oninput="autoFormatDateInput(this)" />
+          <button type="button" class="btn-small-confirm" onclick="createCalendarEventForSelectedDate()">Termin erstellen</button>
+        </div>
       </div>
 
       <!-- Strafbeträge (nur im Tab Vorführer) -->
@@ -895,12 +934,17 @@
         </div>
       </div>
 
-      <!-- Nachschau / Nicht angetroffen -->
+      <!-- Nachschau / Nicht angetroffen / VZ hinterlegt -->
       <div class="block-title">NACHSCHAU / NICHT ANGETROFFEN</div>
       <div class="card-box">
-        <button type="button" class="btn-full btn-orange" style="margin-bottom:10px;" onclick="insertNotFoundText()">
-          🕒 „Nicht angetroffen“ mit aktueller Zeit einfügen
-        </button>
+        <div class="action-row-2" style="margin-top:0; margin-bottom:10px;">
+          <button type="button" class="btn-full btn-orange" onclick="insertStatusText('Person an der Wohnadresse nicht angetroffen.')">
+            🕒 „Nicht angetroffen“ mit aktueller Zeit
+          </button>
+          <button type="button" class="btn-full btn-secondary" onclick="insertStatusText('VZ hinterlegt.')">
+            ✉️ „VZ hinterlegt“ mit aktueller Zeit
+          </button>
+        </div>
         <div class="field-group">
           <textarea id="inpNewNote" class="field-textarea" placeholder="Notiz zur Nachschau eingeben..."></textarea>
         </div>
@@ -949,7 +993,11 @@
 
     function pad2(n) { return String(n).padStart(2, '0'); }
 
-    // Formatiert Eingaben automatisch zu TT.MM.JJJJ
+    function getTodayDE() {
+      const d = new Date();
+      return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+    }
+
     function autoFormatDateInput(input) {
       let digits = input.value.replace(/\D/g, '').slice(0, 8);
       let out = '';
@@ -1332,6 +1380,7 @@
       document.getElementById('inpFineAmount').value = '';
       document.getElementById('inpFineNote').value = '';
       document.getElementById('inpNewNote').value = '';
+      document.getElementById('calendarPickerBox').style.display = 'none';
 
       configureTabSpecificFields();
       document.getElementById('deletePersonBtn').style.display = 'none';
@@ -1359,6 +1408,7 @@
       document.getElementById('inpFineAmount').value = '';
       document.getElementById('inpFineNote').value = '';
       document.getElementById('inpNewNote').value = '';
+      document.getElementById('calendarPickerBox').style.display = 'none';
 
       configureTabSpecificFields();
       document.getElementById('deletePersonBtn').style.display = 'inline-flex';
@@ -1533,11 +1583,12 @@
       showToast('Betrag entfernt');
     }
 
-    function insertNotFoundText() {
+    // Fügt Textbaustein mit aktuellem Datum & Uhrzeit ein (z.B. "Person an der Wohnadresse nicht angetroffen." oder "VZ hinterlegt.")
+    function insertStatusText(statusMessage) {
       const now = new Date();
       const dateStr = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
       const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-      const line = `${dateStr} um ${timeStr} Uhr: Person an der Wohnadresse nicht angetroffen.`;
+      const line = `${dateStr} um ${timeStr} Uhr: ${statusMessage}`;
 
       const area = document.getElementById('inpNewNote');
       const current = area.value.trim();
@@ -1618,18 +1669,39 @@
       window.open(`https://maps.apple.com/?daddr=${encodeURIComponent(addr + ', Österreich')}`, '_blank');
     }
 
-    function addCalendarReminder() {
-      const person = getActiveWorkingPerson();
-      const exp = document.getElementById('inpExpiryDate').value.trim() || person.expiryDate;
-      const parsed = parseDateDE(exp);
-      const dt = parsed
-        ? `${parsed.getFullYear()}${pad2(parsed.getMonth() + 1)}${pad2(parsed.getDate())}`
-        : (() => {
-            const d = new Date();
-            return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
-          })();
+    // Öffnet bzw. schließt die freie Termin-Auswahl für die Kalender-Erinnerung
+    function toggleCalendarDatePicker() {
+      const box = document.getElementById('calendarPickerBox');
+      const isOpen = box.style.display === 'block';
+      if (isOpen) {
+        box.style.display = 'none';
+        return;
+      }
+      const calInput = document.getElementById('inpCalendarDate');
+      const expVal = document.getElementById('inpExpiryDate').value.trim();
+      calInput.value = parseDateDE(expVal) ? formatDateDE(expVal) : getTodayDE();
+      box.style.display = 'block';
+      calInput.focus();
+    }
 
-      const title = `Frist: ${getDisplayName(person)}`;
+    function createCalendarEventForSelectedDate() {
+      const person = getActiveWorkingPerson();
+      const rawDate = document.getElementById('inpCalendarDate').value.trim();
+      const parsed = parseDateDE(rawDate);
+
+      if (!parsed) {
+        showToast('Bitte gültigen Termin-Tag (TT.MM.JJJJ) wählen.');
+        return;
+      }
+
+      const dt = `${parsed.getFullYear()}${pad2(parsed.getMonth() + 1)}${pad2(parsed.getDate())}`;
+      const tabLabel = currentTab === 'waffen'
+        ? 'Waffenüberprüfung'
+        : currentTab === 'kennzeichen'
+          ? 'Kennzeichen'
+          : 'Termin';
+
+      const title = `${tabLabel}: ${getDisplayName(person)}`;
       const desc = [
         person.address ? `Adresse: ${person.address}` : '',
         person.pad ? `PAD: ${person.pad}` : '',
@@ -1641,7 +1713,7 @@
         'VERSION:2.0',
         'PRODID:-//DienstTool//DE',
         'BEGIN:VEVENT',
-        `UID:${person.id || Date.now()}@diensttool`,
+        `UID:${person.id || Date.now()}_${dt}@diensttool`,
         `DTSTAMP:${dt}T080000Z`,
         `DTSTART;VALUE=DATE:${dt}`,
         `DTEND;VALUE=DATE:${dt}`,
@@ -1655,11 +1727,14 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Frist_${(person.lastName || 'Person').replace(/\s+/g, '_')}.ics`;
+      a.download = `Termin_${formatDateDE(rawDate)}_${(person.lastName || 'Person').replace(/\s+/g, '_')}.ics`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+
+      document.getElementById('calendarPickerBox').style.display = 'none';
+      showToast(`Kalender-Termin für ${formatDateDE(rawDate)} erstellt`);
     }
 
     function deleteCurrentPerson() {
