@@ -19,9 +19,7 @@
       --text-muted: #98a2b3;
       --police-red: #d1001c;
       --police-blue: #071936;
-      --police-blue-light: #0f2952;
       --primary: #1d74f5;
-      --primary-hover: #1660cf;
       --danger: #e53935;
       --danger-bg: rgba(229, 57, 53, 0.14);
       --warn: #f59e0b;
@@ -144,17 +142,16 @@
       white-space: nowrap;
     }
 
-    /* Main Container */
     .container {
       max-width: 680px;
       margin: 0 auto;
       padding: 14px 14px calc(92px + var(--safe-bottom));
     }
 
-    /* Stats Grid (3 Kacheln wie im Original) */
+    /* Stats Grid */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
@@ -163,15 +160,19 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 8px;
+      padding: 12px 6px;
       text-align: center;
+      min-width: 0;
     }
 
     .stat-val {
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.25;
       margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .stat-val.red { color: #ff5252; }
@@ -257,7 +258,7 @@
       margin: 6px 2px 10px;
     }
 
-    /* Person Cards (exakt wie Original) */
+    /* Person Cards */
     .person-list {
       display: flex;
       flex-direction: column;
@@ -276,11 +277,6 @@
       align-items: center;
       gap: 12px;
       cursor: pointer;
-      transition: transform 0.08s ease;
-    }
-
-    .person-card:active {
-      transform: scale(0.99);
     }
 
     .person-card::before {
@@ -373,6 +369,7 @@
       font-weight: 800;
       color: var(--text);
       margin-bottom: 2px;
+      white-space: nowrap;
     }
 
     .person-sub {
@@ -405,7 +402,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       padding: 6px 4px calc(8px + var(--safe-bottom));
     }
 
@@ -433,7 +430,7 @@
       color: var(--primary);
     }
 
-    /* Fullscreen / Sheet Detail Modal (genau wie im Screenshot 20:50 / 20:51) */
+    /* Detail Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -452,12 +449,14 @@
       background: var(--bg);
       width: 100%;
       max-width: 680px;
-      max-height: 94vh;
+      height: 92vh;
+      max-height: 92vh;
       border-top-left-radius: 22px;
       border-top-right-radius: 22px;
       border: 1px solid var(--border);
-      overflow-y: auto;
-      padding: 18px 16px calc(28px + var(--safe-bottom));
+      overflow-y: scroll;
+      overflow-x: hidden;
+      padding: 18px 16px calc(48px + var(--safe-bottom));
       -webkit-overflow-scrolling: touch;
     }
 
@@ -466,7 +465,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .modal-title {
@@ -503,17 +502,23 @@
       border-radius: var(--radius);
       padding: 12px;
       margin-bottom: 12px;
+      overflow: hidden;
     }
 
     .form-grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 10px;
     }
 
+    .form-grid-2 > div {
+      min-width: 0;
+    }
+
     .field-group {
       margin-bottom: 10px;
+      min-width: 0;
     }
 
     .field-label {
@@ -522,10 +527,16 @@
       font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .field-input, .field-textarea {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 11px;
@@ -533,6 +544,12 @@
       color: var(--text);
       font-size: 15px;
       outline: none;
+    }
+
+    .date-input-de {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
     }
 
     .field-input:focus, .field-textarea:focus {
@@ -593,12 +610,11 @@
 
     .action-row-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin: 12px 0;
     }
 
-    /* Fine List inside Modal */
     .fine-item {
       display: flex;
       align-items: center;
@@ -632,7 +648,6 @@
       cursor: pointer;
     }
 
-    /* Notes List */
     .note-item {
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
@@ -682,7 +697,6 @@
       font-size: 14px;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       left: 50%;
@@ -716,7 +730,6 @@
     <div class="police-blue-bar">
       <div class="header-title-wrap">
         <h1 class="header-title" id="headerTitle">VORFÜHRER</h1>
-        <!-- Neutrales Dienst-/Stern-Emblem im gleichen Balken-Stil -->
         <div class="header-emblem" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
             <path d="M16 2L27 6.5V15.5C27 22.4 22.3 28.4 16 30C9.7 28.4 5 22.4 5 15.5V6.5L16 2Z" fill="#a8b4c7" fill-opacity="0.28" stroke="#d5deec" stroke-width="1.8"/>
@@ -732,9 +745,8 @@
     </div>
   </header>
 
-  <!-- Hauptbereich: Personen-Listen (Vorführer / Kennzeichen / Waffenüberprüfung) -->
+  <!-- Hauptbereich -->
   <main class="container" id="listView">
-    <!-- 3 Statistik-Kacheln (nur bei Vorführer mit Fristen/Beträgen, sonst kompakt) -->
     <div class="stats-grid" id="statsGrid">
       <div class="stat-card">
         <div class="stat-val red" id="statRed">0</div>
@@ -779,7 +791,7 @@
     <div class="block-title">DATENSICHERUNG (ALLE 3 BEREICHE)</div>
     <div class="card-box">
       <p style="font-size:13px; color:var(--text-muted); margin-top:0; line-height:1.45;">
-        Sichert alle Einträge aus <strong>Vorführer</strong>, <strong>Kennzeichen</strong> und <strong>Waffenüberprüfung</strong> inklusive Notizen.
+        Hinweis: Auf dem iPhone haben Safari und das Home-Bildschirm-Icon getrennte Speicher. Nutze das Backup, um deine Daten bei Bedarf zu übertragen.
       </p>
       <button type="button" class="btn-full btn-primary" style="margin-bottom:10px;" onclick="copyBackup()">📋 Backup in Zwischenablage kopieren</button>
       <div class="field-group">
@@ -790,7 +802,7 @@
     </div>
   </main>
 
-  <!-- Untere Navigation (4 Punkte) -->
+  <!-- Untere Navigation -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="vorfuehrer" onclick="switchTab('vorfuehrer')">
       <span class="nav-ico">🚨</span>
@@ -810,7 +822,7 @@
     </button>
   </nav>
 
-  <!-- Detail- & Bearbeitungs-Modal (exakt wie in deinen Screenshots) -->
+  <!-- Detail- & Bearbeitungs-Modal (alle Abschnitte immer sichtbar & scrollbar) -->
   <div class="modal-backdrop" id="personModal" onclick="handleBackdropClick(event)">
     <div class="modal-sheet" onclick="event.stopPropagation()">
       <div class="modal-top">
@@ -837,11 +849,11 @@
         <div class="form-grid-2">
           <div>
             <label class="field-label" for="inpBirthDate">Geburtsdatum</label>
-            <input type="date" id="inpBirthDate" class="field-input" />
+            <input type="text" inputmode="numeric" id="inpBirthDate" class="field-input date-input-de" placeholder="TT.MM.JJJJ" maxlength="10" oninput="autoFormatDateInput(this)" />
           </div>
           <div>
             <label class="field-label" for="inpExpiryDate">Verjährungsdatum / Frist</label>
-            <input type="date" id="inpExpiryDate" class="field-input" />
+            <input type="text" inputmode="numeric" id="inpExpiryDate" class="field-input date-input-de" placeholder="TT.MM.JJJJ" maxlength="10" oninput="autoFormatDateInput(this); liveUpdateModalBadge();" />
           </div>
         </div>
 
@@ -864,57 +876,54 @@
         <button type="button" class="btn-full btn-primary" onclick="saveMasterData()">💾 Stammdaten speichern</button>
       </div>
 
-      <!-- Schnellaktionen Maps & Kalender (sichtbar sobald Person gespeichert ist) -->
-      <div id="existingOnlySections">
-        <div class="action-row-2">
-          <button type="button" class="btn-full btn-green" onclick="openMapsRoute()">🗺️ Route in Maps</button>
-          <button type="button" class="btn-full btn-orange" onclick="addCalendarReminder()">📅 Kalender-Erinnerung</button>
-        </div>
-
-        <!-- Strafbeträge (nur im Tab Vorführer) -->
-        <div id="finesSection">
-          <div class="block-title" id="finesHeader">STRAFBETRÄGE · GESAMT: 0,00 €</div>
-          <div class="card-box">
-            <div id="finesListContainer"></div>
-            <div class="form-grid-2" style="margin-top:8px;">
-              <input type="number" step="0.01" inputmode="decimal" id="inpFineAmount" class="field-input" placeholder="Betrag (€)" />
-              <input type="text" id="inpFineNote" class="field-input" placeholder="Vermerk / Akte" />
-            </div>
-            <button type="button" class="btn-full btn-secondary" onclick="addFine()">+ Weiteren Betrag hinzufügen</button>
-          </div>
-        </div>
-
-        <!-- Nachschau / Nicht angetroffen -->
-        <div class="block-title">NACHSCHAU / NICHT ANGETROFFEN</div>
-        <div class="card-box">
-          <button type="button" class="btn-full btn-orange" style="margin-bottom:10px;" onclick="insertNotFoundText()">
-            🕒 „Nicht angetroffen“ mit aktueller Zeit einfügen
-          </button>
-          <div class="field-group">
-            <textarea id="inpNewNote" class="field-textarea" placeholder="Notiz zur Nachschau eingeben..."></textarea>
-          </div>
-          <div class="action-row-2" style="margin:0;">
-            <button type="button" class="btn-full btn-primary" onclick="saveNote()">📝 Notiz speichern</button>
-            <button type="button" class="btn-full btn-secondary" onclick="sendNoteByEmail()">✉️ Per E-Mail senden</button>
-          </div>
-        </div>
-
-        <!-- Bisherige Notizen -->
-        <div class="block-title">BISHERIGE NOTIZEN</div>
-        <div class="card-box" id="notesHistoryBox"></div>
-
-        <!-- Löschen -->
-        <button type="button" class="btn-full btn-danger-outline" onclick="deleteCurrentPerson()">
-          Person / Akt erledigt (löschen)
-        </button>
+      <!-- Schnellaktionen Maps & Kalender -->
+      <div class="action-row-2">
+        <button type="button" class="btn-full btn-green" onclick="openMapsRoute()">🗺️ Route in Maps</button>
+        <button type="button" class="btn-full btn-orange" onclick="addCalendarReminder()">📅 Kalender-Erinnerung</button>
       </div>
+
+      <!-- Strafbeträge (nur im Tab Vorführer) -->
+      <div id="finesSection">
+        <div class="block-title" id="finesHeader">STRAFBETRÄGE · GESAMT: 0,00 €</div>
+        <div class="card-box">
+          <div id="finesListContainer"></div>
+          <div class="form-grid-2" style="margin-top:8px;">
+            <input type="number" step="0.01" inputmode="decimal" id="inpFineAmount" class="field-input" placeholder="Betrag (€)" />
+            <input type="text" id="inpFineNote" class="field-input" placeholder="Vermerk / Akte" />
+          </div>
+          <button type="button" class="btn-full btn-secondary" onclick="addFine()">+ Weiteren Betrag hinzufügen</button>
+        </div>
+      </div>
+
+      <!-- Nachschau / Nicht angetroffen -->
+      <div class="block-title">NACHSCHAU / NICHT ANGETROFFEN</div>
+      <div class="card-box">
+        <button type="button" class="btn-full btn-orange" style="margin-bottom:10px;" onclick="insertNotFoundText()">
+          🕒 „Nicht angetroffen“ mit aktueller Zeit einfügen
+        </button>
+        <div class="field-group">
+          <textarea id="inpNewNote" class="field-textarea" placeholder="Notiz zur Nachschau eingeben..."></textarea>
+        </div>
+        <div class="action-row-2" style="margin:0;">
+          <button type="button" class="btn-full btn-primary" onclick="saveNote()">📝 Notiz speichern</button>
+          <button type="button" class="btn-full btn-secondary" onclick="sendNoteByEmail()">✉️ Per E-Mail senden</button>
+        </div>
+      </div>
+
+      <!-- Bisherige Notizen -->
+      <div class="block-title">BISHERIGE NOTIZEN</div>
+      <div class="card-box" id="notesHistoryBox"></div>
+
+      <!-- Löschen -->
+      <button type="button" class="btn-full btn-danger-outline" id="deletePersonBtn" onclick="deleteCurrentPerson()">
+        Person / Akt erledigt (löschen)
+      </button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    // Bestehender Schlüssel bleibt unverändert, damit keine Daten verloren gehen!
     const KEYS = {
       vorfuehrer: 'dienst_vorfuehrer_v1',
       kennzeichen: 'dienst_kennzeichen_v1',
@@ -922,9 +931,14 @@
       settings: 'dienst_settings_v1'
     };
 
+    const LEGACY_KEYS = ['vorfuehrer_data', 'vorfuehrer_v1', 'vorfuehrer_persons', 'persons_v1', 'polizei_vorfuehrer_v1'];
+
     let currentTab = 'vorfuehrer';
     let currentSort = 'urgency';
     let editingPersonId = null;
+
+    let draftFines = [];
+    let draftNotes = [];
 
     let state = {
       vorfuehrer: [],
@@ -933,35 +947,60 @@
       settings: { email: '', lightMode: false }
     };
 
-    // Hilfsfunktionen für Datum & Formatierung
     function pad2(n) { return String(n).padStart(2, '0'); }
 
-    function formatDateDE(iso) {
-      if (!iso) return '';
-      if (iso.includes('.')) return iso;
-      const parts = iso.split('-');
-      if (parts.length !== 3) return iso;
-      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    // Formatiert Eingaben automatisch zu TT.MM.JJJJ
+    function autoFormatDateInput(input) {
+      let digits = input.value.replace(/\D/g, '').slice(0, 8);
+      let out = '';
+      if (digits.length > 0) out += digits.slice(0, Math.min(2, digits.length));
+      if (digits.length > 2) out += '.' + digits.slice(2, Math.min(4, digits.length));
+      if (digits.length > 4) out += '.' + digits.slice(4, 8);
+      input.value = out;
     }
 
-    function toISODate(val) {
+    function formatDateDE(val) {
       if (!val) return '';
-      if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
-      const m = val.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-      return '';
+      const s = String(val).trim();
+      if (/^\d{2}\.\d{2}\.\d{4}$/.test(s)) return s;
+      const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (mIso) return `${mIso[3]}.${mIso[2]}.${mIso[1]}`;
+      return s;
+    }
+
+    function parseDateDE(val) {
+      if (!val) return null;
+      const s = String(val).trim();
+      let d, m, y;
+      const mDe = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      if (mDe) {
+        d = parseInt(mDe[1], 10);
+        m = parseInt(mDe[2], 10);
+        y = parseInt(mDe[3], 10);
+      } else {
+        const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (!mIso) return null;
+        y = parseInt(mIso[1], 10);
+        m = parseInt(mIso[2], 10);
+        d = parseInt(mIso[3], 10);
+      }
+      if (m < 1 || m > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return null;
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      dt.setHours(0, 0, 0, 0);
+      return dt;
     }
 
     function formatEuro(num) {
       const val = Number(num) || 0;
-      return val.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      const parts = val.toFixed(2).split('.');
+      const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return `${intPart},${parts[1]} €`;
     }
 
-    function getDaysRemaining(isoDate) {
-      if (!isoDate) return null;
-      const iso = toISODate(isoDate);
-      if (!iso) return null;
-      const target = new Date(iso + 'T00:00:00');
+    function getDaysRemaining(dateVal) {
+      const target = parseDateDE(dateVal);
+      if (!target) return null;
       const now = new Date();
       now.setHours(0, 0, 0, 0);
       return Math.round((target - now) / (1000 * 60 * 60 * 24));
@@ -985,7 +1024,6 @@
       return { level: 'green', rank: 2, badgeText: `> 6 Mon. · ${dateStr}`, days };
     }
 
-    // Normalisiert Einträge aus dem bestehenden Speicher (egal ob älteres oder neueres Format)
     function normalizePerson(raw) {
       let lastName = raw.lastName || raw.nachname || '';
       let firstName = raw.firstName || raw.vorname || '';
@@ -1025,8 +1063,8 @@
         id: raw.id || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
         lastName,
         firstName,
-        birthDate: toISODate(raw.birthDate || raw.geburtsdatum || ''),
-        expiryDate: toISODate(raw.expiryDate || raw.verjaehrung || raw.frist || ''),
+        birthDate: formatDateDE(raw.birthDate || raw.geburtsdatum || ''),
+        expiryDate: formatDateDE(raw.expiryDate || raw.verjaehrung || raw.frist || ''),
         address: raw.address || raw.adresse || '',
         pad: raw.pad || raw.padKennzahl || raw.akte || '',
         plate: raw.plate || raw.kennzeichen || '',
@@ -1038,7 +1076,13 @@
     function loadData() {
       ['vorfuehrer', 'kennzeichen', 'waffen'].forEach(tab => {
         try {
-          const raw = localStorage.getItem(KEYS[tab]);
+          let raw = localStorage.getItem(KEYS[tab]);
+          if (!raw && tab === 'vorfuehrer') {
+            for (const lk of LEGACY_KEYS) {
+              const found = localStorage.getItem(lk);
+              if (found) { raw = found; break; }
+            }
+          }
           if (raw) {
             const parsed = JSON.parse(raw);
             const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.persons) ? parsed.persons : []);
@@ -1047,16 +1091,13 @@
             state[tab] = [];
           }
         } catch (e) {
-          console.error('Fehler beim Laden:', tab, e);
           state[tab] = [];
         }
       });
 
       try {
         const sRaw = localStorage.getItem(KEYS.settings);
-        if (sRaw) {
-          state.settings = { ...state.settings, ...JSON.parse(sRaw) };
-        }
+        if (sRaw) state.settings = { ...state.settings, ...JSON.parse(sRaw) };
       } catch (e) {}
 
       if (state.settings.lightMode) {
@@ -1151,7 +1192,6 @@
       const list = state[currentTab] || [];
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
 
-      // Statistik-Kacheln aktualisieren
       let redCount = 0;
       let yellowCount = 0;
       let totalMoney = 0;
@@ -1179,30 +1219,23 @@
         document.getElementById('statThirdLabel').textContent = 'Akte gesamt';
       }
 
-      // Filtern
       let filtered = list.filter(p => {
         if (!query) return true;
         const hay = [
           p.lastName, p.firstName, p.address, p.pad, p.plate,
-          formatDateDE(p.birthDate), formatDateDE(p.expiryDate)
+          p.birthDate, p.expiryDate
         ].join(' ').toLowerCase();
         return hay.includes(query);
       });
 
-      // Sortieren
       filtered.sort((a, b) => {
         if (currentSort === 'alpha') {
           return getDisplayName(a).localeCompare(getDisplayName(b), 'de');
         }
         if (currentSort === 'extra') {
-          if (currentTab === 'vorfuehrer') {
-            return getPersonTotalFine(b) - getPersonTotalFine(a);
-          }
-          if (currentTab === 'kennzeichen') {
-            return (a.plate || 'ZZZ').localeCompare(b.plate || 'ZZZ', 'de');
-          }
+          if (currentTab === 'vorfuehrer') return getPersonTotalFine(b) - getPersonTotalFine(a);
+          if (currentTab === 'kennzeichen') return (a.plate || 'ZZZ').localeCompare(b.plate || 'ZZZ', 'de');
         }
-        // Standard: Dringlichkeit
         const ua = getUrgencyInfo(a.expiryDate);
         const ub = getUrgencyInfo(b.expiryDate);
         if (ua.rank !== ub.rank) return ua.rank - ub.rank;
@@ -1260,11 +1293,34 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Modal öffnen: Neue Person
+    function getActiveWorkingPerson() {
+      if (editingPersonId) {
+        return (state[currentTab] || []).find(p => p.id === editingPersonId) || null;
+      }
+      return {
+        id: null,
+        lastName: document.getElementById('inpLastName').value.trim(),
+        firstName: document.getElementById('inpFirstName').value.trim(),
+        birthDate: formatDateDE(document.getElementById('inpBirthDate').value.trim()),
+        expiryDate: formatDateDE(document.getElementById('inpExpiryDate').value.trim()),
+        address: document.getElementById('inpAddress').value.trim(),
+        pad: document.getElementById('inpPad').value.trim(),
+        plate: document.getElementById('inpPlate').value.trim().toUpperCase(),
+        fines: draftFines,
+        notes: draftNotes
+      };
+    }
+
+    function liveUpdateModalBadge() {
+      const expVal = document.getElementById('inpExpiryDate').value.trim();
+      const u = getUrgencyInfo(expVal);
+      document.getElementById('modalUrgencyBadge').innerHTML = `<span class="badge ${u.level}">${escapeHtml(u.badgeText)}</span>`;
+    }
+
     function openCreateModal() {
       editingPersonId = null;
-      document.getElementById('modalPersonTitle').textContent = 'Neue Person anlegen';
-      document.getElementById('modalUrgencyBadge').innerHTML = '';
+      draftFines = [];
+      draftNotes = [];
 
       document.getElementById('inpLastName').value = '';
       document.getElementById('inpFirstName').value = '';
@@ -1273,23 +1329,30 @@
       document.getElementById('inpAddress').value = '';
       document.getElementById('inpPad').value = '';
       document.getElementById('inpPlate').value = '';
+      document.getElementById('inpFineAmount').value = '';
+      document.getElementById('inpFineNote').value = '';
       document.getElementById('inpNewNote').value = '';
 
       configureTabSpecificFields();
-      document.getElementById('existingOnlySections').style.display = 'none';
+      document.getElementById('deletePersonBtn').style.display = 'none';
+      refreshModalDynamicParts(getActiveWorkingPerson(), true);
+      const sheet = document.querySelector('#personModal .modal-sheet');
+      sheet.scrollTop = 0;
       document.getElementById('personModal').classList.add('open');
     }
 
-    // Modal öffnen: Bestehende Person bearbeiten
     function openEditModal(id) {
       const person = (state[currentTab] || []).find(p => p.id === id);
       if (!person) return;
 
       editingPersonId = id;
+      draftFines = [];
+      draftNotes = [];
+
       document.getElementById('inpLastName').value = person.lastName || '';
       document.getElementById('inpFirstName').value = person.firstName || '';
-      document.getElementById('inpBirthDate').value = person.birthDate || '';
-      document.getElementById('inpExpiryDate').value = person.expiryDate || '';
+      document.getElementById('inpBirthDate').value = formatDateDE(person.birthDate || '');
+      document.getElementById('inpExpiryDate').value = formatDateDE(person.expiryDate || '');
       document.getElementById('inpAddress').value = person.address || '';
       document.getElementById('inpPad').value = person.pad || '';
       document.getElementById('inpPlate').value = person.plate || '';
@@ -1298,8 +1361,10 @@
       document.getElementById('inpNewNote').value = '';
 
       configureTabSpecificFields();
-      document.getElementById('existingOnlySections').style.display = 'block';
-      refreshModalDynamicParts(person);
+      document.getElementById('deletePersonBtn').style.display = 'inline-flex';
+      refreshModalDynamicParts(person, false);
+      const sheet = document.querySelector('#personModal .modal-sheet');
+      sheet.scrollTop = 0;
       document.getElementById('personModal').classList.add('open');
     }
 
@@ -1308,12 +1373,11 @@
       document.getElementById('finesSection').style.display = currentTab === 'vorfuehrer' ? 'block' : 'none';
     }
 
-    function refreshModalDynamicParts(person) {
-      document.getElementById('modalPersonTitle').textContent = getDisplayName(person);
+    function refreshModalDynamicParts(person, isNew) {
+      document.getElementById('modalPersonTitle').textContent = isNew ? 'Neue Person' : getDisplayName(person);
       const u = getUrgencyInfo(person.expiryDate);
       document.getElementById('modalUrgencyBadge').innerHTML = `<span class="badge ${u.level}">${escapeHtml(u.badgeText)}</span>`;
 
-      // Strafen rendern (nur Vorführer)
       if (currentTab === 'vorfuehrer') {
         const total = getPersonTotalFine(person);
         document.getElementById('finesHeader').textContent = `STRAFBETRÄGE · GESAMT: ${formatEuro(total)}`;
@@ -1333,7 +1397,6 @@
         }
       }
 
-      // Bisherige Notizen rendern
       const notesBox = document.getElementById('notesHistoryBox');
       if (!person.notes || person.notes.length === 0) {
         notesBox.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">Noch keine Notizen gespeichert.</div>`;
@@ -1356,16 +1419,14 @@
     }
 
     function handleBackdropClick(e) {
-      if (e.target.id === 'personModal') {
-        closePersonModal();
-      }
+      if (e.target.id === 'personModal') closePersonModal();
     }
 
     function saveMasterData() {
       const lastName = document.getElementById('inpLastName').value.trim();
       const firstName = document.getElementById('inpFirstName').value.trim();
-      const birthDate = document.getElementById('inpBirthDate').value;
-      const expiryDate = document.getElementById('inpExpiryDate').value;
+      const birthDateRaw = document.getElementById('inpBirthDate').value.trim();
+      const expiryDateRaw = document.getElementById('inpExpiryDate').value.trim();
       const address = document.getElementById('inpAddress').value.trim();
       const pad = document.getElementById('inpPad').value.trim();
       const plate = document.getElementById('inpPlate').value.trim().toUpperCase();
@@ -1374,6 +1435,20 @@
         showToast('Bitte zumindest Nachname oder Vorname eingeben.');
         return;
       }
+
+      if (birthDateRaw && !parseDateDE(birthDateRaw)) {
+        showToast('Geburtsdatum bitte als TT.MM.JJJJ eingeben.');
+        return;
+      }
+      if (expiryDateRaw && !parseDateDE(expiryDateRaw)) {
+        showToast('Verjährungsdatum bitte als TT.MM.JJJJ eingeben.');
+        return;
+      }
+
+      const birthDate = birthDateRaw ? formatDateDE(birthDateRaw) : '';
+      const expiryDate = expiryDateRaw ? formatDateDE(expiryDateRaw) : '';
+      document.getElementById('inpBirthDate').value = birthDate;
+      document.getElementById('inpExpiryDate').value = expiryDate;
 
       if (editingPersonId) {
         const person = state[currentTab].find(p => p.id === editingPersonId);
@@ -1386,7 +1461,7 @@
           person.pad = pad;
           person.plate = plate;
           saveTab(currentTab);
-          refreshModalDynamicParts(person);
+          refreshModalDynamicParts(person, false);
           renderList();
           showToast('Stammdaten gespeichert');
         }
@@ -1400,24 +1475,22 @@
           address,
           pad,
           plate,
-          fines: [],
-          notes: []
+          fines: [...draftFines],
+          notes: [...draftNotes]
         };
         state[currentTab].unshift(newPerson);
         saveTab(currentTab);
         editingPersonId = newPerson.id;
-        document.getElementById('existingOnlySections').style.display = 'block';
-        refreshModalDynamicParts(newPerson);
+        draftFines = [];
+        draftNotes = [];
+        document.getElementById('deletePersonBtn').style.display = 'inline-flex';
+        refreshModalDynamicParts(newPerson, false);
         renderList();
         showToast('Person angelegt');
       }
     }
 
     function addFine() {
-      if (!editingPersonId) return;
-      const person = state[currentTab].find(p => p.id === editingPersonId);
-      if (!person) return;
-
       const rawVal = document.getElementById('inpFineAmount').value.replace(',', '.');
       const amount = parseFloat(rawVal);
       const note = document.getElementById('inpFineNote').value.trim();
@@ -1427,33 +1500,39 @@
         return;
       }
 
-      person.fines.push({
-        id: 'f_' + Date.now(),
-        amount,
-        note
-      });
-
+      const fineObj = { id: 'f_' + Date.now(), amount, note };
       document.getElementById('inpFineAmount').value = '';
       document.getElementById('inpFineNote').value = '';
-      saveTab(currentTab);
-      refreshModalDynamicParts(person);
-      renderList();
+
+      if (editingPersonId) {
+        const person = state[currentTab].find(p => p.id === editingPersonId);
+        if (!person) return;
+        person.fines.push(fineObj);
+        saveTab(currentTab);
+        refreshModalDynamicParts(person, false);
+        renderList();
+      } else {
+        draftFines.push(fineObj);
+        refreshModalDynamicParts(getActiveWorkingPerson(), true);
+      }
       showToast('Betrag hinzugefügt');
     }
 
     function removeFine(fineId) {
-      if (!editingPersonId) return;
-      const person = state[currentTab].find(p => p.id === editingPersonId);
-      if (!person) return;
-
-      person.fines = (person.fines || []).filter(f => f.id !== fineId);
-      saveTab(currentTab);
-      refreshModalDynamicParts(person);
-      renderList();
+      if (editingPersonId) {
+        const person = state[currentTab].find(p => p.id === editingPersonId);
+        if (!person) return;
+        person.fines = (person.fines || []).filter(f => f.id !== fineId);
+        saveTab(currentTab);
+        refreshModalDynamicParts(person, false);
+        renderList();
+      } else {
+        draftFines = draftFines.filter(f => f.id !== fineId);
+        refreshModalDynamicParts(getActiveWorkingPerson(), true);
+      }
       showToast('Betrag entfernt');
     }
 
-    // Textbaustein „Nicht angetroffen“ einfügen
     function insertNotFoundText() {
       const now = new Date();
       const dateStr = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
@@ -1465,12 +1544,7 @@
       area.value = current ? `${current}\n${line}` : line;
     }
 
-    // Notiz speichern & Textfeld danach SOFORT LEEREN
     function saveNote() {
-      if (!editingPersonId) return;
-      const person = state[currentTab].find(p => p.id === editingPersonId);
-      if (!person) return;
-
       const area = document.getElementById('inpNewNote');
       const text = area.value.trim();
       if (!text) {
@@ -1480,38 +1554,40 @@
 
       const now = new Date();
       const ts = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()} um ${pad2(now.getHours())}:${pad2(now.getMinutes())} Uhr`;
+      const noteObj = { id: 'n_' + Date.now(), timestamp: ts, text };
 
-      person.notes = person.notes || [];
-      person.notes.unshift({
-        id: 'n_' + Date.now(),
-        timestamp: ts,
-        text
-      });
-
-      // Textfeld nach dem Speichern vollständig leeren!
       area.value = '';
 
-      saveTab(currentTab);
-      refreshModalDynamicParts(person);
+      if (editingPersonId) {
+        const person = state[currentTab].find(p => p.id === editingPersonId);
+        if (!person) return;
+        person.notes = person.notes || [];
+        person.notes.unshift(noteObj);
+        saveTab(currentTab);
+        refreshModalDynamicParts(person, false);
+      } else {
+        draftNotes.unshift(noteObj);
+        refreshModalDynamicParts(getActiveWorkingPerson(), true);
+      }
       showToast('Notiz gespeichert');
     }
 
     function deleteNote(noteId) {
-      if (!editingPersonId) return;
-      const person = state[currentTab].find(p => p.id === editingPersonId);
-      if (!person) return;
-
-      person.notes = (person.notes || []).filter(n => n.id !== noteId);
-      saveTab(currentTab);
-      refreshModalDynamicParts(person);
+      if (editingPersonId) {
+        const person = state[currentTab].find(p => p.id === editingPersonId);
+        if (!person) return;
+        person.notes = (person.notes || []).filter(n => n.id !== noteId);
+        saveTab(currentTab);
+        refreshModalDynamicParts(person, false);
+      } else {
+        draftNotes = draftNotes.filter(n => n.id !== noteId);
+        refreshModalDynamicParts(getActiveWorkingPerson(), true);
+      }
       showToast('Notiz gelöscht');
     }
 
     function sendNoteByEmail() {
-      if (!editingPersonId) return;
-      const person = state[currentTab].find(p => p.id === editingPersonId);
-      if (!person) return;
-
+      const person = getActiveWorkingPerson();
       const draft = document.getElementById('inpNewNote').value.trim();
       const latestSaved = person.notes && person.notes.length > 0 ? person.notes[0].text : '';
       const noteContent = draft || latestSaved || 'Keine Notiz vorhanden.';
@@ -1530,32 +1606,28 @@
         noteContent
       ].filter(Boolean);
 
-      const body = encodeURIComponent(bodyLines.join('\n'));
-      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${to}?subject=${subject}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
     }
 
     function openMapsRoute() {
-      if (!editingPersonId) return;
-      const person = state[currentTab].find(p => p.id === editingPersonId);
-      const addr = document.getElementById('inpAddress').value.trim() || (person && person.address) || '';
+      const addr = document.getElementById('inpAddress').value.trim();
       if (!addr) {
         showToast('Keine Adresse eingetragen.');
         return;
       }
-      const q = encodeURIComponent(addr + ', Österreich');
-      window.open(`https://maps.apple.com/?daddr=${q}`, '_blank');
+      window.open(`https://maps.apple.com/?daddr=${encodeURIComponent(addr + ', Österreich')}`, '_blank');
     }
 
     function addCalendarReminder() {
-      if (!editingPersonId) return;
-      const person = state[currentTab].find(p => p.id === editingPersonId);
-      if (!person) return;
-
-      const exp = document.getElementById('inpExpiryDate').value || person.expiryDate;
-      const dt = exp ? exp.replace(/-/g, '') : (() => {
-        const d = new Date();
-        return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
-      })();
+      const person = getActiveWorkingPerson();
+      const exp = document.getElementById('inpExpiryDate').value.trim() || person.expiryDate;
+      const parsed = parseDateDE(exp);
+      const dt = parsed
+        ? `${parsed.getFullYear()}${pad2(parsed.getMonth() + 1)}${pad2(parsed.getDate())}`
+        : (() => {
+            const d = new Date();
+            return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+          })();
 
       const title = `Frist: ${getDisplayName(person)}`;
       const desc = [
@@ -1569,7 +1641,7 @@
         'VERSION:2.0',
         'PRODID:-//DienstTool//DE',
         'BEGIN:VEVENT',
-        `UID:${person.id}@diensttool`,
+        `UID:${person.id || Date.now()}@diensttool`,
         `DTSTAMP:${dt}T080000Z`,
         `DTSTART;VALUE=DATE:${dt}`,
         `DTEND;VALUE=DATE:${dt}`,
@@ -1601,7 +1673,6 @@
       showToast('Eintrag gelöscht');
     }
 
-    // Setup & Backup
     function saveSettings() {
       state.settings.email = document.getElementById('defaultEmailInput').value.trim();
       localStorage.setItem(KEYS.settings, JSON.stringify(state.settings));
@@ -1639,7 +1710,6 @@
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          // Altes Einzel-Backup nur für Vorführer
           state.vorfuehrer = parsed.map(normalizePerson);
           saveTab('vorfuehrer');
         } else {
@@ -1668,7 +1738,6 @@
       }
     }
 
-    // Start
     loadData();
     switchTab('vorfuehrer');
   </script>
