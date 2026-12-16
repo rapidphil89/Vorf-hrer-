@@ -939,10 +939,10 @@
       <div class="card-box">
         <div class="action-row-2" style="margin-top:0; margin-bottom:10px;">
           <button type="button" class="btn-full btn-orange" onclick="insertStatusText('Person an der Wohnadresse nicht angetroffen.')">
-            🕒 „Nicht angetroffen“ mit aktueller Zeit
+            🕒 Nicht angetroffen
           </button>
-          <button type="button" class="btn-full btn-secondary" onclick="insertStatusText('VZ hinterlegt.')">
-            ✉️ „VZ hinterlegt“ mit aktueller Zeit
+          <button type="button" class="btn-full btn-green" onclick="insertStatusText('Person an der Wohnadresse nicht angetroffen. VZ hinterlegt.')">
+            VZ hinterlegt
           </button>
         </div>
         <div class="field-group">
@@ -1583,7 +1583,7 @@
       showToast('Betrag entfernt');
     }
 
-    // Fügt Textbaustein mit aktuellem Datum & Uhrzeit ein (z.B. "Person an der Wohnadresse nicht angetroffen." oder "VZ hinterlegt.")
+    // Fügt Textbaustein mit aktuellem Datum & Uhrzeit ein
     function insertStatusText(statusMessage) {
       const now = new Date();
       const dateStr = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
@@ -1669,7 +1669,6 @@
       window.open(`https://maps.apple.com/?daddr=${encodeURIComponent(addr + ', Österreich')}`, '_blank');
     }
 
-    // Öffnet bzw. schließt die freie Termin-Auswahl für die Kalender-Erinnerung
     function toggleCalendarDatePicker() {
       const box = document.getElementById('calendarPickerBox');
       const isOpen = box.style.display === 'block';
